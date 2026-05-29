@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mental Models — Bản đồ tư duy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0F0E0C;--ink2:#3A3630;--ink3:#6B6560;--ink4:#A8A39D;
+  --cream:#FAF7F2;--cream2:#F0EBE3;--cream3:#E5DDD3;
+  --white:#FFFFFF;
+  --gold:#B8860B;--gold-bg:#FDF6E3;--gold-border:#E8D5A3;
+  --shadow:0 2px 20px rgba(15,14,12,0.08);
+  --shadow-lg:0 8px 40px rgba(15,14,12,0.14);
+}
+
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+
+/* ── HEADER ── */
+.header{background:var(--ink);color:var(--cream);padding:2.5rem 3rem 2rem;position:relative;overflow:hidden;}
+.header-bg{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,0.03) 39px,rgba(255,255,255,0.03) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,0.03) 39px,rgba(255,255,255,0.03) 40px);}
+.header-inner{position:relative;z-index:1;max-width:1100px;margin:0 auto;}
+.header-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem;}
+.header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:700;line-height:1.1;margin-bottom:.5rem;}
+.header-sub{font-size:15px;color:var(--ink4);font-weight:300;max-width:560px;}
+.header-stats{display:flex;gap:2rem;margin-top:1.5rem;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;gap:2px;}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--cream);}
+.stat-lbl{font-size:11px;color:var(--ink4);font-family:'DM Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;}
+
+/* ── SEARCH + FILTER BAR ── */
+.toolbar{position:sticky;top:0;z-index:100;background:var(--cream2);border-bottom:1px solid var(--cream3);padding:.75rem 3rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:340px;}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--ink4);fill:none;stroke-width:2;pointer-events:none;}
+#searchInput{width:100%;padding:7px 12px 7px 34px;border:1px solid var(--cream3);border-radius:8px;background:var(--white);font-size:13px;color:var(--ink);outline:none;font-family:'Inter',sans-serif;}
+#searchInput:focus{border-color:var(--ink3);}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--cream3);background:transparent;color:var(--ink3);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:'Inter',sans-serif;}
+.chip:hover{background:var(--cream3);}
+.chip.active{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.result-count{margin-left:auto;font-size:12px;color:var(--ink4);font-family:'DM Mono',monospace;white-space:nowrap;}
+
+/* ── LAYOUT ── */
+.layout{display:flex;max-width:1300px;margin:0 auto;min-height:calc(100vh - 200px);}
+
+/* ── SIDEBAR ── */
+.sidebar{width:240px;flex-shrink:0;padding:1.5rem 0;border-right:1px solid var(--cream3);position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--cream3);border-radius:2px;}
+.sidebar-section{margin-bottom:.25rem;}
+.sidebar-heading{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink4);padding:.6rem 1.5rem .3rem;margin-top:.5rem;}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:6px 1.5rem;cursor:pointer;font-size:13px;color:var(--ink3);transition:all .15s;border-left:3px solid transparent;}
+.sidebar-item:hover{background:var(--cream2);color:var(--ink);}
+.sidebar-item.active{background:var(--gold-bg);color:var(--gold);border-left-color:var(--gold);font-weight:500;}
+.sidebar-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.sidebar-count{margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;color:var(--ink4);}
+
+/* ── MAIN ── */
+.main{flex:1;padding:2rem 2.5rem;min-width:0;}
+
+/* ── DOMAIN SECTION ── */
+.domain-section{margin-bottom:3rem;}
+.domain-header{display:flex;align-items:baseline;gap:12px;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:2px solid;}
+.domain-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;}
+.domain-count{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink4);}
+.domain-desc{font-size:13px;color:var(--ink3);margin-bottom:1.25rem;line-height:1.6;font-style:italic;}
+
+/* ── CARD GRID ── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+
+/* ── MODEL CARD ── */
+.model-card{background:var(--white);border-radius:10px;border:1px solid var(--cream3);padding:16px 18px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.model-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;opacity:0;transition:opacity .2s;}
+.model-card:hover{box-shadow:var(--shadow);transform:translateY(-2px);border-color:rgba(15,14,12,0.15);}
+.model-card:hover::before{opacity:1;}
+.model-card.core{border-left:3px solid var(--gold);}
+.card-tags{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
+.card-tag{font-family:'DM Mono',monospace;font-size:10px;padding:2px 7px;border-radius:4px;letter-spacing:0.05em;}
+.card-core-badge{font-family:'DM Mono',monospace;font-size:10px;padding:2px 8px;border-radius:4px;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-border);}
+.card-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:500;line-height:1.3;margin-bottom:6px;color:var(--ink);}
+.card-subtitle{font-size:12px;color:var(--ink3);line-height:1.5;margin-bottom:8px;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--cream2);}
+.card-origin{font-size:11px;color:var(--ink4);font-style:italic;}
+.card-arrow{font-size:12px;color:var(--ink4);}
+
+/* ── MODAL ── */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,14,12,0.6);z-index:1000;align-items:center;justify-content:center;padding:2rem;backdrop-filter:blur(4px);}
+.modal-backdrop.open{display:flex;}
+.modal{background:var(--cream);border-radius:16px;max-width:620px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:mIn .2s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(12px)}to{opacity:1;transform:none}}
+.modal::-webkit-scrollbar{width:5px;}
+.modal::-webkit-scrollbar-thumb{background:var(--cream3);border-radius:3px;}
+.modal-top{padding:1.75rem 2rem 1.25rem;border-bottom:1px solid var(--cream3);}
+.modal-domain-badge{display:inline-flex;align-items:center;gap:5px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px;border-radius:10px;margin-bottom:10px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;line-height:1.2;margin-bottom:.3rem;}
+.modal-tagline{font-size:15px;color:var(--ink3);font-style:italic;}
+.modal-body{padding:1.5rem 2rem;}
+.modal-section{margin-bottom:1.4rem;}
+.ms-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink4);margin-bottom:7px;}
+.ms-text{font-size:14px;line-height:1.75;color:var(--ink2);}
+.ms-list{list-style:none;padding:0;}
+.ms-list li{font-size:14px;line-height:1.6;padding:5px 0 5px 18px;border-bottom:1px solid var(--cream2);color:var(--ink2);position:relative;}
+.ms-list li::before{content:'→';position:absolute;left:0;color:var(--ink4);}
+.ms-examples{display:flex;flex-wrap:wrap;gap:7px;}
+.ms-example-tag{font-size:12px;padding:4px 10px;border-radius:6px;background:var(--cream2);color:var(--ink3);border:1px solid var(--cream3);}
+.ms-quote{padding:12px 16px;border-left:3px solid var(--gold);background:var(--gold-bg);border-radius:0 8px 8px 0;font-size:13px;line-height:1.65;color:var(--ink2);font-style:italic;margin-top:.5rem;}
+.modal-related{display:flex;flex-wrap:wrap;gap:7px;}
+.related-chip{font-size:12px;padding:5px 12px;border-radius:20px;border:1px solid var(--cream3);background:var(--white);color:var(--ink3);cursor:pointer;transition:all .15s;}
+.related-chip:hover{background:var(--cream2);}
+.modal-footer{padding:0 2rem 1.5rem;display:flex;justify-content:flex-end;}
+.btn-close{padding:8px 22px;background:var(--ink);color:var(--cream);border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;transition:opacity .15s;}
+.btn-close:hover{opacity:.8;}
+.esc-note{font-size:11px;color:var(--ink4);text-align:center;padding-bottom:1rem;font-family:'DM Mono',monospace;}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:4rem 2rem;color:var(--ink4);}
+.empty-icon{font-size:2.5rem;margin-bottom:1rem;}
+.empty h3{font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:.5rem;color:var(--ink3);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .header,.toolbar{padding-left:1.5rem;padding-right:1.5rem;}
+  .main{padding:1.5rem;}
+  .card-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-bg"></div>
+  <div class="header-inner">
+    <div class="header-eyebrow">Bản đồ tư duy · Mental Models</div>
+    <h1>Hộp công cụ<br>của tư duy sắc bén</h1>
+    <div class="header-sub">Hơn 100 mental models từ các lĩnh vực: vật lý, tâm lý, kinh tế, sinh học, triết học. Nhấp vào bất kỳ model nào để khám phá chi tiết.</div>
+    <div class="header-stats">
+      <div class="stat"><span class="stat-num" id="totalCount">110</span><span class="stat-lbl">Mental Models</span></div>
+      <div class="stat"><span class="stat-num">10</span><span class="stat-lbl">Lĩnh vực</span></div>
+      <div class="stat"><span class="stat-num">★</span><span class="stat-lbl">Core Models</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Tìm kiếm mental model...">
+  </div>
+  <div class="filter-chips" id="filterChips">
+    <button class="chip active" data-filter="all">Tất cả</button>
+    <button class="chip" data-filter="core">★ Core</button>
+  </div>
+  <div class="result-count" id="resultCount"></div>
+</div>
+
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main" id="main"></div>
+</div>
+
+<div class="modal-backdrop" id="backdrop" onclick="handleBackdropClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-top" id="modalTop"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-close" onclick="closeModal()">Đóng</button>
+    </div>
+    <div class="esc-note">Nhấn Esc để đóng</div>
+  </div>
+</div>
+
+<script>
+const DOMAINS = [
+  {
+    id:'thinking', label:'Tư duy & Nhận thức', color:'#1A3A6B', light:'#E8EEF8', border:'#B5D4F4',
+    desc:'Các mô hình giúp bạn hiểu cách não bộ xử lý thông tin, đưa ra quyết định và vượt qua những thiên kiến cố hữu.',
+    models:[
+      {id:'first-principles',core:true,title:'First Principles Thinking',tagline:'Phá vỡ mọi thứ đến tận cùng, rồi xây lại từ đầu',origin:'Aristotle / Elon Musk',
+        desc:'Thay vì suy nghĩ theo phép loại suy (làm như người khác đã làm), tư duy từ nguyên lý đầu tiên đòi hỏi bạn phân tách một vấn đề xuống tận các chân lý nền tảng không thể phủ nhận, rồi lập luận đi lên từ đó.',
+        points:['Hỏi "Điều gì là đúng một cách tuyệt đối?" thay vì "Người ta thường làm gì?"','Loại bỏ các giả định, thành kiến và thông lệ đã được chấp nhận mà không qua kiểm chứng','Chia vấn đề thành các phần cơ bản nhất có thể','Tái tổ hợp theo cách mới mẻ và sáng tạo hơn'],
+        examples:['SpaceX tái thiết kế rocket thay vì mua','Tesla xem xét lại chi phí từng thành phần pin','Thiết kế chiến lược kinh doanh mới'],
+        quote:'Bạn không thể giải quyết một vấn đề với cùng tư duy đã tạo ra nó. — Albert Einstein',
+        related:['inversion','second-order','mental-contrasting']},
+
+      {id:'inversion',core:true,title:'Inversion (Đảo ngược)',tagline:'Nghĩ đến thất bại trước — rồi tránh nó',origin:'Carl Jacobi / Charlie Munger',
+        desc:'Thay vì hỏi "Làm thế nào để thành công?", hãy hỏi "Điều gì sẽ chắc chắn dẫn đến thất bại?". Sau đó tránh những điều đó. Đảo ngược vấn đề thường tiết lộ những trở ngại ẩn không nhìn thấy từ hướng thuận.',
+        points:['Liệt kê tất cả cách có thể làm mọi thứ đi sai','Xóa bỏ các yếu tố dẫn đến thất bại thay vì thêm thứ dẫn đến thành công','Đặc biệt hiệu quả khi không biết con đường đúng nhưng biết con đường sai','Áp dụng trong quản lý rủi ro và pre-mortem analysis'],
+        examples:['Pre-mortem: tưởng tượng dự án đã thất bại, tại sao?','Kiểm tra tính an toàn của cầu, đập','Xây dựng checklist phi công'],
+        quote:'Đảo ngược, luôn luôn đảo ngược. — Carl Jacobi',
+        related:['first-principles','second-order','hanlon-razor']},
+
+      {id:'second-order',core:true,title:'Second-Order Thinking',tagline:'Hậu quả của hậu quả là gì?',origin:'Howard Marks',
+        desc:'Tư duy bậc nhất hỏi "Điều này có nghĩa là gì?". Tư duy bậc hai hỏi thêm "Và sau đó thì sao?". Hầu hết mọi người dừng lại ở bậc nhất — đây là lợi thế cạnh tranh của người suy nghĩ sâu hơn.',
+        points:['Luôn hỏi thêm ít nhất một lần "Và sau đó thì sao?"','Xem xét tác động dài hạn, không chỉ ngắn hạn','Lưu ý đến hiệu ứng không mong muốn của chính sách','Phân biệt tư duy dễ (bậc 1) và tư duy khó nhưng đúng (bậc 2+)'],
+        examples:['Chính sách nhà ở giá rẻ → ai được lợi thực sự?','Kháng sinh → kháng thuốc','Cứu trợ thảm họa → phụ thuộc viện trợ'],
+        quote:'Mọi vấn đề đều có giải pháp đơn giản, rõ ràng và sai. — H.L. Mencken',
+        related:['first-principles','inversion','systems-thinking']},
+
+      {id:'circle-competence',core:true,title:'Circle of Competence',tagline:'Biết những gì bạn không biết',origin:'Warren Buffett / Charlie Munger',
+        desc:'Mỗi người đều có lĩnh vực học thực sự hiểu sâu — đó là vòng tròn năng lực. Không phải vấn đề vòng tròn to hay nhỏ, mà là bạn biết biên giới của nó ở đâu. Hành động ngoài vòng tròn mà không biết là cực kỳ nguy hiểm.',
+        points:['Tự hỏi: "Tôi có thực sự hiểu điều này hay chỉ nghĩ là mình hiểu?"','Phân biệt kiến thức bề mặt và hiểu biết thực sự','Hoặc mở rộng vòng tròn có chủ đích, hoặc ở trong nó','Nói "Tôi không biết" là sức mạnh, không phải điểm yếu'],
+        examples:['Đầu tư vào ngành bạn không hiểu','Tư vấn trong lĩnh vực không có chuyên môn','Quyết định y tế dựa trên đọc ngẫu nhiên'],
+        quote:'Rủi ro đến từ việc không biết bạn đang làm gì. — Warren Buffett',
+        related:['dunning-kruger','map-territory','hanlon-razor']},
+
+      {id:'map-territory',core:true,title:'The Map Is Not the Territory',tagline:'Mô hình về thực tế không phải là thực tế',origin:'Alfred Korzybski',
+        desc:'Bản đồ là một sự đơn giản hóa — nó không bao giờ hoàn hảo, luôn bỏ qua chi tiết, và đôi khi đã lỗi thời. Mọi mô hình, lý thuyết hay khuôn khổ đều là bản đồ. Nhầm lẫn bản đồ với địa hình thực tế là lỗi tư duy căn bản.',
+        points:['Mọi lý thuyết và mô hình đều không hoàn hảo — câu hỏi là liệu chúng có hữu ích không','Cập nhật bản đồ khi nhận được thông tin mới','Nhận ra khi thực tế không khớp với kỳ vọng của mô hình','Giữ nhiều bản đồ (mô hình) để xem cùng một vấn đề'],
+        examples:['GDP không đo được hạnh phúc','Mô hình kinh tế bỏ qua hành vi con người','Sơ đồ tổ chức vs. cách công ty thực sự vận hành'],
+        quote:'Tất cả các mô hình đều sai, nhưng một số thì hữu ích. — George Box',
+        related:['circle-competence','dunning-kruger','probabilistic-thinking']},
+
+      {id:'dunning-kruger',title:'Dunning-Kruger Effect',tagline:'Càng biết ít, càng tự tin nhiều',origin:'David Dunning & Justin Kruger (1999)',
+        desc:'Người có kiến thức ít về một lĩnh vực thường đánh giá quá cao năng lực của mình (vì không biết những gì họ không biết). Người giỏi thực sự lại thường đánh giá thấp mình vì họ thấy rõ độ phức tạp.',
+        points:['Năng lực thực sự thường đến kèm với khiêm tốn nhận thức','Giai đoạn "Mount Stupid" — biết chút ít, tự tin nhất','Chuyên gia thực sự luôn thấy mình còn nhiều điều không biết','Cẩn thận với người luôn chắc chắn 100% trong lĩnh vực phức tạp'],
+        examples:['Người mới học đầu tư quá tự tin','Bình luận chuyên gia trên mạng xã hội','Quản lý không chuyên ra quyết định kỹ thuật'],
+        quote:'Người dốt tự tin thái quá, người giỏi thì đầy nghi ngờ. — Bertrand Russell',
+        related:['circle-competence','map-territory','hanlon-razor']},
+
+      {id:'mental-contrasting',title:'Mental Contrasting',tagline:'Đối lập ước mơ với thực tế để hành động',origin:'Gabriele Oettingen',
+        desc:'Chỉ nghĩ tích cực về tương lai thực ra có thể làm giảm động lực. Mental Contrasting (và phiên bản nâng cao WOOP) yêu cầu hình dung kết quả mong muốn VÀ các trở ngại thực tế — sự đối lập tạo ra năng lượng hành động.',
+        points:['W: Wish — điều ước muốn đạt được','O: Outcome — hình dung kết quả tốt nhất','O: Obstacle — nhận diện trở ngại thực tế lớn nhất','P: Plan — "Nếu X xảy ra, tôi sẽ làm Y" (implementation intention)'],
+        examples:['Đặt mục tiêu giảm cân có kế hoạch cụ thể','Chuẩn bị cho cuộc đàm phán khó','Xây dựng thói quen mới'],
+        quote:'Hy vọng không phải là chiến lược.',
+        related:['first-principles','inversion','decision-matrix']},
+
+      {id:'hanlon-razor',title:"Hanlon's Razor",tagline:'Đừng quy kết ác ý khi sự ngu ngốc đã đủ giải thích',origin:'Robert J. Hanlon',
+        desc:'Khi ai đó làm điều gì đó gây hại cho bạn, trước tiên hãy cân nhắc xem liệu đó có phải do vô tình, thiếu thông tin, hay không đủ năng lực thay vì cố tình. Hầu hết lỗi là do sự bất cẩn hoặc thiếu hiểu biết, không phải ác ý.',
+        points:['Phần lớn sai lầm là do thiếu thông tin, không phải ý đồ xấu','Áp dụng trước khi leo thang xung đột','Giúp giữ quan hệ và hợp tác hiệu quả hơn','Không có nghĩa là bỏ qua ác ý khi có bằng chứng rõ ràng'],
+        examples:['Email không trả lời — quên, không phải coi thường','Lỗi phần mềm — bug, không phải sabotage','Chính sách bất lợi — thiếu thông tin, không phải âm mưu'],
+        quote:'Đừng bao giờ quy cho ác ý điều gì mà sự ngu ngốc đã giải thích đầy đủ.',
+        related:['dunning-kruger','circle-competence','occam-razor']},
+
+      {id:'availability-bias',title:'Availability Bias',tagline:'Những gì dễ nhớ nhất cảm giác phổ biến nhất',origin:'Kahneman & Tversky (1973)',
+        desc:'Não bộ đánh giá xác suất của sự kiện dựa vào mức độ dễ dàng nhớ lại ví dụ — không phải dựa vào tần suất thực tế. Các sự kiện ấn tượng, gần đây, hoặc cảm xúc mạnh đều bị đánh giá cao hơn thực tế.',
+        points:['Tai nạn máy bay vs. ô tô: ai nguy hiểm hơn?','Tin tức kinh tế xấu ảnh hưởng quyết định đầu tư quá mức','Tội phạm bạo lực cảm giác phổ biến hơn thực tế vì được đưa tin nhiều','Hỏi: "Tôi có đủ dữ liệu thống kê hay chỉ có ví dụ sống động?"'],
+        examples:['Đầu tư sau khi đọc tin tức','Đánh giá rủi ro dựa trên cảm xúc','Ra quyết định sau khủng hoảng'],
+        quote:'Con người thay thế câu hỏi khó bằng câu hỏi dễ hơn mà không nhận ra.',
+        related:['base-rate','dunning-kruger','probabilistic-thinking']},
+
+      {id:'confirmation-bias',title:'Confirmation Bias',tagline:'Chúng ta tìm kiếm bằng chứng xác nhận điều đã tin',origin:'Francis Bacon / Wason (1960)',
+        desc:'Xu hướng tìm kiếm, diễn giải, và ghi nhớ thông tin theo cách xác nhận niềm tin sẵn có. Một trong những thiên kiến nhận thức mạnh nhất và nguy hiểm nhất.',
+        points:['Chủ động tìm kiếm bằng chứng PHẢN bác quan điểm của mình','Steel-man: xây dựng lập luận đối lập mạnh nhất có thể','Tiếp xúc với nguồn thông tin đa dạng quan điểm','Hỏi: "Điều gì có thể chứng minh tôi sai?"'],
+        examples:['Chọn lọc tin tức xác nhận quan điểm chính trị','Đầu tư: chỉ đọc phân tích tích cực về cổ phiếu đang nắm giữ','Tuyển dụng: chỉ nhớ bằng chứng phù hợp với ấn tượng đầu tiên'],
+        quote:'Trí tuệ đặc biệt giỏi biện minh cho niềm tin đến từ nơi khác. — Jonathan Haidt',
+        related:['availability-bias','dunning-kruger','probabilistic-thinking']},
+    ]
+  },
+  {
+    id:'physics', label:'Vật lý & Hệ thống', color:'#1A6B5C', light:'#E8F5F2', border:'#9FE1CB',
+    desc:'Các nguyên lý từ vật lý và khoa học hệ thống áp dụng rộng rãi vào tổ chức, kinh doanh và cuộc sống.',
+    models:[
+      {id:'leverage',core:true,title:'Leverage (Đòn bẩy)',tagline:'Nhân lực nhỏ, kết quả lớn',origin:'Archimedes',
+        desc:'Đòn bẩy là bất kỳ yếu tố nào nhân lên hiệu quả của nỗ lực đầu vào. Trong cuộc sống hiện đại, đòn bẩy tồn tại dưới nhiều dạng: vốn, lao động, phần mềm, truyền thông và danh tiếng.',
+        points:['Vốn: tiền làm việc thay bạn 24/7','Lao động: người khác thực thi thay bạn','Code/phần mềm: đòn bẩy không giới hạn và không cần ngủ','Truyền thông: ý tưởng nhân rộng đến triệu người không tốn chi phí biên'],
+        examples:['Viết sách vs. tư vấn 1-1','Startup SaaS vs. dịch vụ theo giờ','Đầu tư vs. gửi tiết kiệm'],
+        quote:'Cho tôi một điểm tựa, tôi sẽ nâng cả trái đất lên. — Archimedes',
+        related:['compounding','network-effects','critical-mass']},
+
+      {id:'compounding',core:true,title:'Compounding (Lũy tiến)',tagline:'Tăng trưởng nhỏ đều đặn tạo ra kết quả phi thường',origin:'Albert Einstein / Warren Buffett',
+        desc:'Lũy tiến là khi giá trị tăng trưởng trên chính sự tăng trưởng trước đó. Không chỉ áp dụng cho tài chính — kiến thức, kỹ năng, quan hệ, uy tín đều có thể tích lũy lũy tiến.',
+        points:['Quy tắc 72: chia 72 cho lãi suất = số năm nhân đôi vốn','Thói quen tốt nhỏ mỗi ngày → kết quả khổng lồ sau nhiều năm','Bắt đầu sớm quan trọng hơn bắt đầu nhiều','Kiên nhẫn là vũ khí cạnh tranh quan trọng nhất'],
+        examples:['Đầu tư từ năm 25 vs. năm 35','Đọc sách mỗi ngày 30 phút','Xây dựng uy tín chuyên môn từng bước'],
+        quote:'Lãi kép là kỳ quan thứ tám của thế giới. Người hiểu nó thì kiếm được; người không hiểu thì phải trả. — Albert Einstein',
+        related:['leverage','critical-mass','long-game']},
+
+      {id:'systems-thinking',core:true,title:'Systems Thinking',tagline:'Hiểu mối quan hệ, không chỉ các phần riêng lẻ',origin:'Jay Forrester / Peter Senge',
+        desc:'Tư duy hệ thống nhìn nhận thế giới qua lăng kính vòng phản hồi, sự trễ và tương tác phi tuyến thay vì quan hệ nhân quả đơn tuyến. Hầu hết các vấn đề phức tạp cần cách tiếp cận này.',
+        points:['Vòng phản hồi tăng cường (reinforcing) và cân bằng (balancing)','Sự trễ (delay) là nguồn gốc của nhiều hành vi không ổn định','Hành động cục bộ có thể gây tác hại toàn hệ','Tìm điểm can thiệp (leverage points) ở đúng chỗ'],
+        examples:['Dân số và tài nguyên','Quản lý kho hàng','Chính sách công và hậu quả không mong muốn'],
+        quote:'Bạn không thể giải quyết vấn đề phức tạp với tư duy tuyến tính.',
+        related:['second-order','emergence','feedback-loops']},
+
+      {id:'critical-mass',title:'Critical Mass (Khối lượng tới hạn)',tagline:'Một điểm khi mọi thứ tự khuếch đại',origin:'Vật lý hạt nhân',
+        desc:'Khối lượng tới hạn là điểm mà từ đó một hệ thống trở nên tự duy trì hoặc tăng tốc tự động. Áp dụng trong mạng xã hội, phong trào xã hội, thói quen, và kinh doanh.',
+        points:['Dưới ngưỡng tới hạn: hệ thống cần năng lượng liên tục để duy trì','Tại và trên ngưỡng: hệ thống tự duy trì hoặc tăng tốc','Quy tắc 1-9-90: 1% tạo, 9% đóng góp, 90% tiêu thụ','Chiến lược đạt tới hạn nhanh hơn: tập trung, không phân tán'],
+        examples:['Mạng xã hội cần đủ người dùng','Phong trào xã hội lan rộng','Thói quen trở thành tự động'],
+        quote:'Thành công tạo ra thành công khi đạt đến điểm tới hạn.',
+        related:['compounding','network-effects','leverage']},
+
+      {id:'entropy',title:'Entropy (Entropy)',tagline:'Mọi thứ đều có xu hướng hỗn loạn',origin:'Nhiệt động lực học',
+        desc:'Entropy là xu hướng các hệ thống đi từ trật tự sang hỗn loạn theo thời gian mà không có năng lượng đầu vào. Nguyên lý này áp dụng rộng rãi: tổ chức, quan hệ, kiến thức, cơ thể đều cần bảo trì liên tục.',
+        points:['Không duy trì = suy thoái theo mặc định','Trật tự đòi hỏi năng lượng; hỗn loạn là trạng thái mặc định','Áp dụng cho: mã code, cơ thể, quan hệ, tổ chức','Bảo trì thường xuyên rẻ hơn sửa chữa sau khi sụp đổ'],
+        examples:['Phòng không dọn → bừa bộn','Cơ thể không tập → suy giảm','Tổ chức không cập nhật quy trình → quan liêu'],
+        quote:'Mọi thứ đang rã ra. Câu hỏi là bạn phản ứng như thế nào.',
+        related:['systems-thinking','compounding','antifragile']},
+
+      {id:'emergence',title:'Emergence (Tính nổi trội)',tagline:'Toàn thể lớn hơn tổng các phần',origin:'Khoa học phức tạp',
+        desc:'Các tính chất nổi trội xuất hiện từ sự tương tác của nhiều phần đơn giản — không thể dự đoán hoặc giải thích từ các phần riêng lẻ. Ý thức từ neuron, thị trường từ các giao dịch, văn hóa từ hành vi cá nhân.',
+        points:['Tính chất nổi trội không tồn tại ở cấp độ thành phần','Sự tương tác đơn giản có thể tạo ra sự phức tạp phi thường','Không thể hiểu toàn thể bằng cách phân tích từng phần','Thiết kế hệ thống phức tạp: định hình điều kiện, không định sẵn kết quả'],
+        examples:['Đàn chim bay hình thù phức tạp','Trí tuệ tập thể','Thị trường tự điều tiết giá'],
+        quote:'Toàn thể khác và thường lớn hơn tổng các phần.',
+        related:['systems-thinking','network-effects','critical-mass']},
+
+      {id:'feedback-loops',title:'Feedback Loops (Vòng phản hồi)',tagline:'Đầu ra trở thành đầu vào của vòng tiếp theo',origin:'Cybernetics / Wiener',
+        desc:'Vòng phản hồi xảy ra khi đầu ra của một hệ thống quay trở lại ảnh hưởng đến đầu vào. Vòng dương (reinforcing) khuếch đại; vòng âm (balancing) ổn định. Hiểu hai loại này là chìa khóa thiết kế hệ thống.',
+        points:['Vòng dương: thành công→nhiều tài nguyên→thành công hơn (hoặc thất bại→ít tài nguyên→thất bại hơn)','Vòng âm: mức nhiệt tăng→điều hòa bật→nhiệt giảm','Sự trễ trong vòng phản hồi gây dao động','Tìm và thiết kế vòng phản hồi có lợi trong công việc'],
+        examples:['Lãi suất và lạm phát','Đánh giá sản phẩm trên mạng','Hệ thống đề xuất học tập cá nhân hóa'],
+        quote:'Bạn không thể kiểm soát điều bạn không đo lường.',
+        related:['systems-thinking','compounding','emergence']},
+
+      {id:'network-effects',title:'Network Effects (Hiệu ứng mạng)',tagline:'Giá trị tăng theo bình phương số người dùng',origin:'Metcalfe\'s Law',
+        desc:'Sản phẩm hoặc dịch vụ trở nên có giá trị hơn khi có nhiều người sử dụng nó hơn. Đây là hào kinh tế mạnh nhất trong kinh tế số và lý do tại sao người dẫn đầu thị trường có xu hướng chiếm lĩnh hoàn toàn.',
+        points:['Giá trị mạng ≈ n² (Luật Metcalfe)','Người đến sau chịu bất lợi cấu trúc nghiêm trọng','Chiến lược chicken-and-egg: ai vào trước?','Các loại: mạng trực tiếp, gián tiếp, dữ liệu, nền tảng'],
+        examples:['Facebook, WhatsApp, WeChat','Visa/Mastercard (hai mặt)','Hệ điều hành và developer ecosystem'],
+        quote:'Mạng không có người dùng không có giá trị. Mạng có đủ người dùng không thể bị thay thế.',
+        related:['critical-mass','leverage','emergence']},
+    ]
+  },
+  {
+    id:'math', label:'Toán học & Xác suất', color:'#5A3A8B', light:'#F0EAF8', border:'#C4A8E8',
+    desc:'Tư duy xác suất và thống kê giúp đưa ra quyết định tốt hơn trong thế giới bất định.',
+    models:[
+      {id:'probabilistic-thinking',core:true,title:'Probabilistic Thinking',tagline:'Thế giới không chắc chắn — hãy suy nghĩ bằng xác suất',origin:'Bayesian reasoning',
+        desc:'Thay vì nghĩ nhị phân (đúng/sai, xảy ra/không xảy ra), hãy nghĩ bằng dải xác suất và cập nhật liên tục khi có bằng chứng mới. Đây là nền tảng của mọi quyết định khôn ngoan trong bất định.',
+        points:['Gán xác suất thay vì khẳng định chắc chắn','Cập nhật xác suất khi có bằng chứng mới (Bayes)','Tránh vừa xảy ra → chắc chắn xảy ra lần sau','Calibration: đánh giá độ chính xác dự đoán của mình'],
+        examples:['Dự báo thời tiết','Đánh giá rủi ro kinh doanh','Quyết định y tế dựa trên xác suất'],
+        quote:'Không có điều gì chắc chắn, chỉ có các mức độ tin tưởng. — Nate Silver',
+        related:['base-rate','expected-value','bayesian-update']},
+
+      {id:'base-rate',core:true,title:'Base Rate (Tỷ lệ nền)',tagline:'Bắt đầu từ thống kê, rồi mới điều chỉnh theo đặc thù',origin:'Daniel Kahneman',
+        desc:'Hầu hết mọi người bỏ qua tỷ lệ nền (base rate) khi đánh giá khả năng xảy ra của một sự kiện, và quá tập trung vào thông tin cụ thể trước mắt. Base rate neglect là một trong những lỗi xác suất phổ biến nhất.',
+        points:['Hỏi: "Tỷ lệ thành công của loại dự án này nói chung là bao nhiêu?"','Bắt đầu với tỷ lệ cơ sở, sau đó điều chỉnh theo thông tin mới','Các nhà đầu tư mạo hiểm: 90% startup thất bại là baseline','Kế hoạch luôn lạc quan: reference class forecasting để điều chỉnh'],
+        examples:['Thành công startup vs. kế hoạch kinh doanh của bạn','Tỷ lệ hôn nhân thành công','Xác suất phán xét y tế dương tính thực sự'],
+        quote:'Kế hoạch tốt nhất bắt đầu bằng việc hỏi: người như mình đã làm điều này thành công bao nhiêu %?',
+        related:['probabilistic-thinking','expected-value','availability-bias']},
+
+      {id:'expected-value',title:'Expected Value (Giá trị kỳ vọng)',tagline:'Tổng xác suất × kết quả cho tất cả tình huống',origin:'Pascal / Fermat',
+        desc:'Giá trị kỳ vọng = Σ (xác suất × kết quả) cho tất cả tình huống có thể xảy ra. Quyết định tốt tối đa hóa giá trị kỳ vọng, không phải kết quả tốt nhất có thể.',
+        points:['Quyết định tốt không đảm bảo kết quả tốt — và ngược lại','Đánh giá quyết định dựa trên quá trình, không chỉ kết quả','Đôi khi lựa chọn có xác suất cao thất bại vẫn là lựa chọn đúng nếu EV cao','Kelly Criterion: cách tối ưu hóa cược dựa trên EV'],
+        examples:['Poker: fold hay call?','Bảo hiểm: có nên mua không?','Đầu tư mạo hiểm: nhiều thất bại, ít thành công lớn'],
+        quote:'Chơi để thắng lâu dài, không phải để đúng mỗi lần.',
+        related:['probabilistic-thinking','base-rate','bayesian-update']},
+
+      {id:'regression-mean',title:'Regression to the Mean',tagline:'Kết quả cực đoan thường đi theo sau là kết quả bình thường hơn',origin:'Francis Galton (1886)',
+        desc:'Sau một sự kiện cực đoan (rất tốt hoặc rất xấu), kết quả tiếp theo thường gần trung bình hơn — không phải vì có lực nào đó kéo về, mà là vì phần ngẫu nhiên sẽ không tiếp tục cực đoan.',
+        points:['Sau mùa giải xuất sắc, cầu thủ thường không tốt hơn — regression','Phê bình có vẻ hiệu quả vì sau hiệu suất tệ có xu hướng tự cải thiện','Sports Illustrated jinx: không phải lời nguyền, là thống kê','Đừng thay đổi quy trình chỉ vì kết quả cực đoan gần đây'],
+        examples:['Hiệu suất quỹ đầu tư năm 1 vs. năm 2','Điểm kiểm tra học sinh sau kỳ thi xuất sắc','Thời tiết cực đoan'],
+        quote:'Phần lớn sự thay đổi chúng ta quan sát là nhiễu, không phải tín hiệu.',
+        related:['probabilistic-thinking','base-rate','availability-bias']},
+
+      {id:'bayesian-update',title:'Bayesian Updating',tagline:'Cập nhật niềm tin theo bằng chứng mới',origin:'Thomas Bayes (1763)',
+        desc:'Tư duy Bayesian là quá trình liên tục cập nhật xác suất của một niềm tin khi bạn nhận được thêm bằng chứng. Không giữ niềm tin cứng nhắc, cũng không thay đổi hoàn toàn sau một bằng chứng.',
+        points:['Prior: xác suất ban đầu trước khi có bằng chứng mới','Likelihood: bằng chứng này có nghĩa gì với giả thuyết?','Posterior: xác suất cập nhật sau khi kết hợp','Cập nhật mạnh hay yếu tùy theo độ mạnh của bằng chứng'],
+        examples:['Chẩn đoán y khoa từng bước','Trinh sát phân tích manh mối','Cập nhật quan điểm sau thử nghiệm sản phẩm'],
+        quote:'Thay đổi ý kiến khi bằng chứng thay đổi không phải yếu đuối — đó là trí tuệ. — John Maynard Keynes',
+        related:['probabilistic-thinking','base-rate','expected-value']},
+
+      {id:'normal-distribution',title:'Normal Distribution & Power Laws',tagline:'Phần lớn là trung bình — ngoại lệ thì mũ nhọn',origin:'Gauss / Pareto',
+        desc:'Nhiều hiện tượng tuân theo phân phối chuẩn (cân nặng, chiều cao). Nhưng nhiều thứ quan trọng nhất trong kinh tế và xã hội lại tuân theo phân phối lũy thừa (power law) — không có "trung bình" ý nghĩa.',
+        points:['Phân phối chuẩn: trung bình có nghĩa, đuôi mỏng','Power law: 20% nguyên nhân → 80% kết quả (Pareto)','Trong thế giới power law, một vài cá nhân/sự kiện dominate','Đuôi dày (fat tail): sự kiện cực đoan xảy ra thường hơn mô hình Gaussian dự đoán'],
+        examples:['Phân phối thu nhập vs. chiều cao','Startup unicorn trong danh mục VC','Mạng xã hội: ít người có nhiều follower'],
+        quote:'Đừng bơi qua con sông có độ sâu trung bình 1.2m nếu có đoạn sâu 3m.',
+        related:['expected-value','probabilistic-thinking','base-rate']},
+    ]
+  },
+  {
+    id:'economics', label:'Kinh tế học', color:'#A8761A', light:'#FDF6E3', border:'#E8D5A3',
+    desc:'Nguyên lý kinh tế học giải thích cách con người ra quyết định, thị trường hoạt động và chính sách tác động.',
+    models:[
+      {id:'opportunity-cost',core:true,title:'Opportunity Cost (Chi phí cơ hội)',tagline:'Chi phí thực của lựa chọn là những gì bạn từ bỏ',origin:'Kinh tế học tân cổ điển',
+        desc:'Mọi lựa chọn đều có chi phí cơ hội: giá trị của lựa chọn tốt nhất tiếp theo mà bạn từ bỏ. Đây là một trong những khái niệm mạnh mẽ nhất và ít được suy nghĩ nhất trong cuộc sống hàng ngày.',
+        points:['Giá trị thực = giá trị nhận được − chi phí cơ hội','Mọi "miễn phí" đều có chi phí cơ hội (ít nhất là thời gian)','Người giỏi không chỉ tránh lựa chọn tệ, mà chọn tốt nhất từ nhiều lựa chọn tốt','Không hành động cũng là một lựa chọn có chi phí'],
+        examples:['Đi học sau đại học vs. đi làm sớm','Giữ tiền mặt vs. đầu tư','Thời gian xem TV vs. học kỹ năng mới'],
+        quote:'Chi phí của thứ gì đó là số lượng cuộc sống bạn trao đổi để có nó. — Thoreau (diễn giải)',
+        related:['sunk-cost','trade-offs','comparative-advantage']},
+
+      {id:'incentives',core:true,title:'Incentives (Động cơ)',tagline:'Cho tôi biết động cơ, tôi sẽ cho bạn biết hành vi',origin:'Charlie Munger',
+        desc:'Hiểu hệ thống động cơ là chìa khóa để hiểu hành vi của bất kỳ cá nhân, tổ chức hay hệ thống nào. Hầu hết hành vi "không hợp lý" trở nên hoàn toàn hợp lý khi bạn hiểu đúng động cơ.',
+        points:['Tìm hiểu: ai được gì khi X xảy ra?','Động cơ tài chính, xã hội, tâm lý — cả ba đều quan trọng','Hệ thống động cơ sai → hành vi xấu dù có người tốt','Thiết kế hệ thống: làm cho lợi ích cá nhân phù hợp lợi ích tập thể'],
+        examples:['Hoa hồng bán hàng vs. lương cố định','Bác sĩ được trả theo số dịch vụ vs. theo kết quả sức khỏe','Chính sách thưởng cổ phiếu CEO'],
+        quote:'Không bao giờ hỏi một thợ hớt tóc liệu bạn có cần cắt tóc không. — Warren Buffett',
+        related:['agency-problem','principal-agent','supply-demand']},
+
+      {id:'sunk-cost',title:'Sunk Cost Fallacy',tagline:'Tiền đã mất không nên ảnh hưởng quyết định tương lai',origin:'Kinh tế học hành vi',
+        desc:'Chi phí đã bỏ ra trong quá khứ và không thể thu hồi không nên ảnh hưởng đến quyết định tương lai. Tuy nhiên, con người thường tiếp tục đổ tiền/thời gian vào thứ không hiệu quả vì đã đầu tư quá nhiều.',
+        points:['Hỏi: "Nếu chưa đầu tư gì, tôi có bắt đầu dự án này hôm nay không?"','Sunk costs không thể thu hồi — chúng không liên quan đến tương lai','Liên quan đến "escalation of commitment"','Cảm xúc gây ra sunk cost fallacy: sợ thừa nhận sai, không muốn lãng phí'],
+        examples:['Tiếp tục ở lại công việc tệ vì "đã đầu tư 5 năm"','Tiếp tục một dự án thất bại vì "đã tiêu nhiều tiền"','Ăn hết dù no vì "đã trả tiền rồi"'],
+        quote:'Đừng ném tiền tốt đuổi theo tiền xấu.',
+        related:['opportunity-cost','loss-aversion','status-quo-bias']},
+
+      {id:'supply-demand',title:'Supply & Demand',tagline:'Giá là tín hiệu cân bằng cung và cầu',origin:'Adam Smith / Marshall',
+        desc:'Cung và cầu là cơ chế phân bổ nguồn lực của nền kinh tế thị trường. Giá đóng vai trò tín hiệu thông tin phi tập trung — cho phép hàng triệu người ra quyết định phối hợp mà không cần ai điều phối.',
+        points:['Giá tăng → khuyến khích sản xuất thêm và giảm tiêu dùng','Giá giảm → ngược lại','Kiểm soát giá phá vỡ tín hiệu, tạo thiếu hụt hoặc thừa','Cầu đàn hồi: thay đổi giá tác động mạnh đến lượng cầu'],
+        examples:['Giá vé máy bay biến động','Lương trong nghề hot vs. nghề bão hòa','Giá nhà ở khu đất hạn chế'],
+        quote:'Giá là thông tin. Can thiệp vào giá là can thiệp vào thông tin.',
+        related:['incentives','opportunity-cost','trade-offs']},
+
+      {id:'comparative-advantage',title:'Comparative Advantage',tagline:'Chuyên môn hóa theo lợi thế tương đối, không tuyệt đối',origin:'David Ricardo (1817)',
+        desc:'Dù bạn giỏi hơn người khác ở mọi thứ, vẫn có lợi cho cả hai khi chuyên môn hóa theo lợi thế tương đối và trao đổi. Nguyên lý này là nền tảng của thương mại quốc tế và phân công lao động.',
+        points:['Lợi thế tuyệt đối vs. tương đối — khác nhau hoàn toàn','Chuyên môn hóa theo thứ bạn tương đối tốt nhất','Thuê ngoài những gì không phải thế mạnh tương đối','Áp dụng cho cá nhân: tập trung vào điểm mạnh, thuê/hợp tác cho điểm yếu'],
+        examples:['Thương mại quốc tế Việt Nam-Mỹ','CEO thuê kế toán dù CEO có thể làm kế toán','Chuyên môn hóa trong đội ngũ'],
+        quote:'Chuyên môn hóa và trao đổi là nền tảng của sự thịnh vượng.',
+        related:['opportunity-cost','trade-offs','leverage']},
+
+      {id:'externalities',title:'Externalities (Ngoại tác)',tagline:'Chi phí và lợi ích đổ lên bên thứ ba không có tiếng nói',origin:'Arthur Pigou (1920)',
+        desc:'Ngoại tác là chi phí (tiêu cực) hoặc lợi ích (tích cực) rơi vào bên thứ ba không tham gia giao dịch. Khi ngoại tác tiêu cực không được tính vào giá, thị trường sản xuất quá nhiều; tích cực thì quá ít.',
+        points:['Ngoại tác âm: ô nhiễm, tiếng ồn, tắc đường','Ngoại tác dương: giáo dục, tiêm vaccine, R&D','Giải pháp: thuế Pigou, trợ cấp, quy định, giao quyền tài sản (Coase)','Hiệu ứng lan tỏa: tính đến tác động đến người ngoài cuộc'],
+        examples:['Thuế carbon cho khí thải','Trợ cấp vaccine','Quy định ô nhiễm công nghiệp'],
+        quote:'Thị trường tự do sản xuất quá nhiều ô nhiễm và quá ít giáo dục.',
+        related:['supply-demand','trade-offs','systems-thinking']},
+
+      {id:'trade-offs',title:'Trade-offs & Pareto Efficiency',tagline:'Không có bữa trưa miễn phí',origin:'Vilfredo Pareto',
+        desc:'Mọi lựa chọn đều có đánh đổi. Hiệu quả Pareto là điểm không thể cải thiện cho ai mà không làm ai đó tệ hơn. Hiểu đường giới hạn khả năng sản xuất (PPF) giúp ra quyết định rõ ràng hơn.',
+        points:['Tốt hơn ở A thường có nghĩa là kém hơn ở B','Nhận ra điểm đánh đổi là bước đầu để quyết định khôn ngoan','Không phải mọi trade-off đều cân bằng','Hỏi: "Tôi từ bỏ gì khi chọn X?"'],
+        examples:['Tốc độ vs. chất lượng trong sản phẩm','Tăng trưởng vs. lợi nhuận trong startup','Công việc vs. thời gian gia đình'],
+        quote:'Không có gì là miễn phí — chỉ là ai trả.',
+        related:['opportunity-cost','sunk-cost','supply-demand']},
+
+      {id:'principal-agent',title:'Principal-Agent Problem',tagline:'Người thực thi có thể có động cơ khác người ủy thác',origin:'Ross, Mitnick (1973)',
+        desc:'Vấn đề principal-agent phát sinh khi người được ủy quyền (agent) ra quyết định thay cho người ủy quyền (principal) nhưng có động cơ và thông tin khác nhau. Thiết kế hợp đồng và cơ chế giám sát là giải pháp.',
+        points:['Agent có thể hành động vì lợi ích cá nhân, không phải principal','Thông tin bất cân xứng khiến giám sát khó và tốn kém','Giải pháp: align incentives, giám sát, reputation','Ví dụ khắp nơi: chủ-nhân viên, cổ đông-CEO, bệnh nhân-bác sĩ'],
+        examples:['CEO ưu tiên lương vs. giá trị cổ đông','Môi giới nhà đất vs. lợi ích người mua','Chính phủ-công dân'],
+        quote:'Ai canh gác người canh gác? — Juvenal',
+        related:['incentives','agency-problem','game-theory']},
+    ]
+  },
+  {
+    id:'evolution', label:'Sinh học & Tiến hóa', color:'#2D6B2D', light:'#E8F2E8', border:'#97C459',
+    desc:'Tiến hóa, hệ sinh thái và sinh học cung cấp các mô hình mạnh mẽ về thích nghi, cạnh tranh và hợp tác.',
+    models:[
+      {id:'natural-selection',core:true,title:'Natural Selection (Chọn lọc tự nhiên)',tagline:'Biến thể + Di truyền + Áp lực chọn lọc = Tiến hóa',origin:'Charles Darwin (1859)',
+        desc:'Chọn lọc tự nhiên: biến thể ngẫu nhiên, di truyền cho đời sau, và áp lực môi trường ưu đãi biến thể phù hợp nhất. Không có mục đích hay kế hoạch — chỉ là những gì sống sót thì nhân giống.',
+        points:['Thích nghi là về "đủ tốt trong hoàn cảnh hiện tại" không phải tối ưu tuyệt đối','Môi trường thay đổi → đặc điểm có lợi thay đổi','Áp dụng cho ý tưởng, tổ chức, sản phẩm, văn hóa (memetics)','Tiến hóa không có mắt nhìn về tương lai'],
+        examples:['Vi khuẩn kháng kháng sinh','Startup iteration và pivot','Ngôn ngữ thay đổi qua thế hệ'],
+        quote:'Không phải mạnh nhất hay thông minh nhất sống sót, mà là thích nghi nhanh nhất.',
+        related:['red-queen','fitness-landscape','antifragile']},
+
+      {id:'red-queen',title:'Red Queen Effect',tagline:'Phải chạy nhanh nhất có thể chỉ để đứng yên',origin:'Lewis Carroll / Van Valen (1973)',
+        desc:'Trong một hệ sinh thái cạnh tranh, mỗi loài phải liên tục tiến hóa chỉ để duy trì vị thế tương đối — vì đối thủ cũng đang tiến hóa. Đứng yên là tụt hậu.',
+        points:['Cải tiến liên tục không phải là tùy chọn trong thị trường cạnh tranh','Tốc độ tiến hóa quan trọng bằng hướng tiến hóa','Arms race: mỗi bên nâng cấp buộc bên kia nâng cấp','Điều này tạo ra waste ở cấp hệ sinh thái nhưng tốt cho từng cá thể'],
+        examples:['Cạnh tranh smartphone','Đầu tư R&D liên tục trong tech','An ninh mạng vs. hacker'],
+        quote:'Ở đây, cô cần chạy nhanh hết sức chỉ để ở lại cùng chỗ. — Nữ hoàng Đỏ',
+        related:['natural-selection','competitive-advantage','arms-race']},
+
+      {id:'nash-equilibrium',title:'Nash Equilibrium (Cân bằng Nash)',tagline:'Không ai muốn đơn phương thay đổi chiến lược',origin:'John Nash (1950)',
+        desc:'Cân bằng Nash là trạng thái trong đó mỗi người chơi đã chọn chiến lược tốt nhất có thể cho mình, biết chiến lược của những người khác. Không ai có thể cải thiện kết quả bằng cách đơn phương thay đổi.',
+        points:['Không nhất thiết là kết quả tốt nhất cho tập thể','Bẫy tù nhân: cân bằng cá nhân = thảm họa tập thể','Hợp tác có thể vượt qua cân bằng Nash xấu nếu có cơ chế phù hợp','Ứng dụng thiết kế đấu giá, chính sách, chiến lược kinh doanh'],
+        examples:['Chạy đua vũ trang hạt nhân','Cạnh tranh giá trong ngành','Tắc đường — mỗi cá nhân hợp lý, tập thể phi lý'],
+        quote:'Cân bằng cá nhân không phải là cân bằng xã hội.',
+        related:['game-theory','prisoners-dilemma','collective-action']},
+
+      {id:'fitness-landscape',title:'Fitness Landscape (Địa hình thích nghi)',tagline:'Tối ưu cục bộ có thể là bẫy',origin:'Sewall Wright (1932)',
+        desc:'Địa hình thích nghi là ẩn dụ về không gian giải pháp với các đỉnh cao (tốt) và thung lũng (tệ). Tiến hóa leo dần lên đỉnh — nhưng có thể bị mắc kẹt ở đỉnh cục bộ, không đến được đỉnh toàn cục.',
+        points:['Tối ưu hóa liên tục đôi khi dẫn đến bẫy địa phương','Đôi khi cần "nhảy" qua thung lũng để đến đỉnh cao hơn','Đổi mới đột phá thường đòi hỏi bước lùi tạm thời','Phá vỡ optimization stagnation: đa dạng hóa, randomness, đột phá mô hình'],
+        examples:['Công ty truyền thống không thể pivot sang digital','Tái cơ cấu tổ chức phải qua giai đoạn hỗn loạn','Học kỹ năng mới: lúc đầu tệ hơn trước khi tốt hơn'],
+        quote:'Đỉnh cục bộ là kẻ thù của đỉnh toàn cục.',
+        related:['natural-selection','red-queen','disruption']},
+
+      {id:'antifragile',title:'Antifragility (Phản mong manh)',tagline:'Một số thứ được lợi từ hỗn loạn',origin:'Nassim Taleb (2012)',
+        desc:'Mong manh (fragile) vỡ khi bị sốc. Vững chắc (robust) không đổi. Phản mong manh (antifragile) thực sự cải thiện và trở nên mạnh hơn khi chịu sốc, sai lầm và áp lực — đến một giới hạn.',
+        points:['Tìm kiếm hệ thống, thói quen, danh mục phản mong manh','Tránh "optimization" quá mức — loại bỏ redundancy và dự phòng','Sai lầm nhỏ thường xuyên tốt hơn thảm họa lớn thỉnh thoảng','Via negativa: loại bỏ điều gây hại thay vì thêm điều tốt'],
+        examples:['Tập gym: cơ vỡ nhỏ → phục hồi mạnh hơn','Doanh nghiệp nhiều pivot nhỏ vs. bet lớn một lần','Hệ thống miễn dịch cần tiếp xúc vi khuẩn'],
+        quote:'Gió làm tắt nến nhưng thổi bùng đám lửa. — Nassim Taleb',
+        related:['natural-selection','optionality','barbell-strategy']},
+
+      {id:'game-theory',title:'Game Theory (Lý thuyết trò chơi)',tagline:'Kết quả phụ thuộc vào quyết định của người khác',origin:'Von Neumann & Morgenstern (1944)',
+        desc:'Lý thuyết trò chơi phân tích các tình huống chiến lược trong đó quyết định của một người ảnh hưởng đến kết quả của người khác. Nó cung cấp khuôn khổ để suy nghĩ về đàm phán, cạnh tranh và hợp tác.',
+        points:['Zero-sum: một người thắng, người kia thua','Positive-sum: cả hai cùng có lợi — thường bị bỏ qua','Lặp lại (iterated games) thay đổi chiến lược tối ưu hoàn toàn','Tit-for-tat: chiến lược đơn giản nhưng mạnh trong trò chơi lặp lại'],
+        examples:['Đàm phán hợp đồng','Chiến tranh thương mại','Phân bổ phổ tần 5G qua đấu giá'],
+        quote:'Trong trò chơi lặp lại, danh tiếng quan trọng hơn chiến thắng một ván.',
+        related:['nash-equilibrium','prisoners-dilemma','incentives']},
+    ]
+  },
+  {
+    id:'philosophy', label:'Triết học & Đạo đức', color:'#6B1A3A', light:'#F5E8EE', border:'#E8A3BF',
+    desc:'Triết học cung cấp các khuôn khổ để suy nghĩ về chân lý, đạo đức, ý nghĩa và cách sống tốt.',
+    models:[
+      {id:'occam-razor',core:true,title:"Occam's Razor",tagline:'Giải thích đơn giản nhất thường đúng nhất',origin:'William of Ockham (thế kỷ 14)',
+        desc:'Khi có nhiều giải thích cùng giải thích được quan sát, ưu tiên giải thích cần ít giả định nhất. Không thêm phức tạp không cần thiết.',
+        points:['Giữa hai giả thuyết tương đương, chọn cái đơn giản hơn','Phức tạp đòi hỏi bằng chứng; đơn giản là mặc định','Không đồng nghĩa với đơn giản là luôn đúng','Áp dụng trong khoa học, thiết kế, ra quyết định, giao tiếp'],
+        examples:['Chẩn đoán y tế: trước tiên kiểm tra bệnh phổ biến','Thiết kế sản phẩm: MVP trước feature phức tạp','Giải thích hành vi: sự bất cẩn trước âm mưu'],
+        quote:'Đừng nhân thực thể không cần thiết. — William of Ockham',
+        related:['hanlon-razor','first-principles','map-territory']},
+
+      {id:'stoicism',title:'Stoicism (Chủ nghĩa Khắc kỷ)',tagline:'Kiểm soát điều bạn kiểm soát được — chấp nhận phần còn lại',origin:'Epictetus, Marcus Aurelius, Seneca',
+        desc:'Triết học Khắc kỷ dạy phân biệt giữa những gì trong tầm kiểm soát (ý kiến, phản ứng, quyết định) và không trong tầm kiểm soát (người khác, sự kiện bên ngoài, quá khứ). Tập trung năng lượng vào cái trước.',
+        points:['Dichotomy of control: trong tay ta vs. không trong tay ta','Amor fati: yêu mọi thứ đã xảy ra, kể cả khó khăn','Memento mori: nhớ đến cái chết để trân trọng hiện tại','Negative visualization: hình dung mất mát để biết ơn hiện có'],
+        examples:['Phản ứng trước phê bình','Ứng phó với thất bại trong công việc','Quản lý lo âu và stress'],
+        quote:'Bạn có sức mạnh với tâm trí mình, không phải sự kiện bên ngoài. Nhận ra điều này và bạn sẽ tìm thấy sức mạnh. — Marcus Aurelius',
+        related:['locus-control','negative-visualization','acceptance']},
+
+      {id:'via-negativa',title:'Via Negativa',tagline:'Bớt đi thường mạnh hơn thêm vào',origin:'Nassim Taleb / Triết học cổ đại',
+        desc:'Via negativa là nguyên tắc cải thiện bằng cách loại bỏ điều tiêu cực thay vì thêm điều tích cực. Đơn giản hóa, loại bỏ, từ chối — thường hiệu quả hơn tối ưu hóa.',
+        points:['Trong y học: đừng làm hại trước (primum non nocere)','Trong đầu tư: tránh tổn thất lớn quan trọng hơn tìm lợi nhuận lớn','Trong cuộc sống: loại bỏ người, hoạt động, thói quen tiêu hao bạn','Kiến thức âm: học từ những gì KHÔNG hiệu quả'],
+        examples:['Intermittent fasting: bớt ăn thay vì thêm supplement','Warren Buffett: danh sách 25 việc — chỉ làm 5 đầu, TRÁNH 20 còn lại','Thiết kế tối giản'],
+        quote:'Người không biết gì làm ít sai hơn người biết chút ít. — Leonardo da Vinci',
+        related:['occam-razor','inversion','stoicism']},
+
+      {id:'falsifiability',title:'Falsifiability (Khả năng bác bỏ)',tagline:'Lý thuyết tốt phải có thể bị chứng minh sai',origin:'Karl Popper (1934)',
+        desc:'Tiêu chí phân ranh giới khoa học và phi khoa học của Popper: một lý thuyết chỉ là khoa học nếu nó có thể bị bác bỏ bằng thực nghiệm. Niềm tin không thể sai thì không phải khoa học.',
+        points:['Câu hỏi quan trọng: "Bằng chứng nào có thể chứng minh điều này sai?"','Lý thuyết tốt: dự đoán cụ thể có thể kiểm tra','Khoa học tiến lên bằng cách loại bỏ lý thuyết sai, không chỉ xác nhận đúng','Cẩn thận với niềm tin không thể bị bác bỏ bởi bằng chứng nào'],
+        examples:['Tiến hóa vs. thuyết thiết kế thông minh','Mô hình kinh tế có thể kiểm tra được','Dự đoán thị trường cụ thể'],
+        quote:'Lý thuyết tốt phải dũng cảm: nó loại trừ nhiều khả năng. — Karl Popper',
+        related:['probabilistic-thinking','map-territory','scientific-method']},
+
+      {id:'golden-rule',title:'Golden Rule & Ethics Frameworks',tagline:'Đối xử với người khác như bạn muốn được đối xử',origin:'Phổ quát — mọi truyền thống đạo đức',
+        desc:'Quy tắc vàng xuất hiện độc lập trong hầu hết mọi hệ thống đạo đức lớn. Các khuôn khổ đạo đức hiện đại (hậu quả luận, nghĩa vụ luận, đức hạnh luận) cung cấp những góc độ bổ sung nhau.',
+        points:['Hậu quả luận: đánh giá hành động bằng kết quả (hạnh phúc tổng thể)','Nghĩa vụ luận (Kant): quy tắc tổng quát hóa được cho mọi người?','Đức hạnh luận (Aristotle): người tốt sẽ làm gì?','Màng che mờ (Rawls): bạn chọn quy tắc gì nếu không biết mình ở đâu trong xã hội?'],
+        examples:['Ra quyết định kinh doanh ảnh hưởng đến nhiều bên','Chính sách công bằng','Thiết kế sản phẩm có đạo đức'],
+        quote:'Hành động chỉ theo nguyên tắc mà bạn muốn trở thành quy luật phổ quát. — Immanuel Kant',
+        related:['incentives','principal-agent','fairness']},
+    ]
+  },
+  {
+    id:'military', label:'Chiến lược & Quân sự', color:'#4A2800', light:'#F5EDE3', border:'#D4AA88',
+    desc:'Tư duy chiến lược từ quân sự và trò chơi cờ cung cấp khuôn khổ cho cạnh tranh và thực thi.',
+    models:[
+      {id:'asymmetric-warfare',core:true,title:'Asymmetric Strategies',tagline:'Đánh bằng điểm mạnh vào điểm yếu của đối thủ',origin:'Sun Tzu / Boyd',
+        desc:'Chiến lược bất đối xứng: thay vì đối đầu trực diện với đối thủ mạnh hơn ở điểm mạnh của họ, tìm cách đánh vào điểm yếu hoặc tạo ra sân chơi mới nơi quy tắc thay đổi.',
+        points:['Tránh đấu đối xứng với đối thủ mạnh hơn trực tiếp','Tạo ra "sân chơi mới" nơi lợi thế truyền thống vô hiệu','Tốc độ, linh hoạt, sáng tạo có thể bù cho quy mô nhỏ','Guerrilla economics: startup vs. tập đoàn lớn'],
+        examples:['Dollar Shave Club vs. Gillette','Southwest Airlines vs. hãng bay lớn','Mạng xã hội mới vs. Facebook trong thị trường ngách'],
+        quote:'Nghệ thuật chiến tranh tối thượng là khuất phục kẻ thù mà không cần chiến đấu. — Sun Tzu',
+        related:['competitive-advantage','red-queen','disruption']},
+
+      {id:'ooda-loop',title:'OODA Loop',tagline:'Quan sát → Định hướng → Quyết định → Hành động',origin:'John Boyd',
+        desc:'OODA Loop mô tả chu kỳ ra quyết định trong môi trường cạnh tranh: Observe (quan sát), Orient (định hướng/phân tích), Decide (quyết định), Act (hành động). Ai đi qua chu kỳ nhanh hơn thì kiểm soát tình huống.',
+        points:['Orient là bước quan trọng nhất — lọc quan sát qua kinh nghiệm và mental model','Tốc độ vòng lặp quan trọng hơn chất lượng từng quyết định đơn lẻ','Phá vỡ OODA loop của đối thủ bằng cách tạo ra sự mơ hồ','Áp dụng cho startup, thị trường, đàm phán'],
+        examples:['Startup vs. corporate: ai pivot nhanh hơn?','Trading tần số cao','Chiến dịch marketing nhanh nhạy'],
+        quote:'Tốc độ giết chết. Người đi qua vòng lặp nhanh hơn thắng.',
+        related:['asymmetric-warfare','decision-making','feedback-loops']},
+
+      {id:'two-front-war',title:'Avoid Two-Front Wars',tagline:'Đừng chiến đấu trên nhiều mặt trận cùng lúc',origin:'Bismarck / Lịch sử quân sự',
+        desc:'Một trong những bài học lịch sử rõ ràng nhất: chiến đấu đồng thời với nhiều kẻ thù hầu như luôn thảm họa. Tập trung lực lượng, giải quyết từng mối đe dọa, cô lập tiềm năng đồng minh của đối thủ.',
+        points:['Tập trung: tốt nhất ở một điểm hơn trung bình ở nhiều điểm','Cô lập đối thủ: đừng để họ liên minh chống bạn','Giải quyết tuần tự khi có thể, không song song','Áp dụng cho: ưu tiên công việc, cạnh tranh thị trường, đàm phán'],
+        examples:['Tránh mở nhiều sáng kiến lớn cùng lúc','Giải quyết xung đột trong tổ chức từng cái một','Tập trung vào một thị trường trước khi mở rộng'],
+        quote:'Anh ta dẫn dắt hai cuộc chiến mà không thể thắng cả hai — và thua cả hai.',
+        related:['asymmetric-warfare','opportunity-cost','focus']},
+
+      {id:'fog-of-war',title:'Fog of War (Sương mù chiến tranh)',tagline:'Quyết định trong bất định với thông tin không đầy đủ',origin:'Carl von Clausewitz',
+        desc:'Clausewitz mô tả sương mù chiến tranh: không bao giờ có đủ thông tin khi phải ra quyết định quan trọng. Kế hoạch tốt nhất cũng vỡ khi tiếp xúc với thực tế. Học cách quyết định và thích nghi trong bất định.',
+        points:['Quyết định bao giờ cũng phải dựa trên thông tin không đầy đủ','Kế hoạch chỉ sống sót đến khi tiếp xúc kẻ thù (Helmuth von Moltke)','Xây dựng khả năng thích nghi, không chỉ kế hoạch chi tiết','Simple rules làm việc tốt hơn complex plans trong hỗn loạn'],
+        examples:['Ra mắt sản phẩm khi chưa biết đủ về thị trường','Khủng hoảng kinh doanh','Quyết định trong đại dịch'],
+        quote:'Không kế hoạch nào sống sót khi tiếp xúc với kẻ thù. — Helmuth von Moltke',
+        related:['probabilistic-thinking','ooda-loop','antifragile']},
+    ]
+  },
+  {
+    id:'psychology', label:'Tâm lý học', color:'#1A5A7A', light:'#E3F0F7', border:'#88C4E0',
+    desc:'Hiểu tâm lý con người giúp giải thích hành vi, ra quyết định tốt hơn và xây dựng quan hệ hiệu quả.',
+    models:[
+      {id:'loss-aversion',core:true,title:'Loss Aversion (Ghét mất mát)',tagline:'Đau vì mất 100 > vui vì được 100',origin:'Kahneman & Tversky',
+        desc:'Con người cảm nhận tổn thất mạnh gấp 2-2.5 lần so với lợi ích tương đương. Điều này dẫn đến nhiều hành vi phi lý: giữ khoản đầu tư thua lỗ quá lâu, tránh rủi ro không hợp lý, và hiệu ứng endowment.',
+        points:['Định khung kết quả là tránh mất mát thay vì đạt lợi ích khi thuyết phục','Hiệu ứng sở hữu: thứ ta có cảm giác giá trị hơn thứ ta chưa có','Tránh sử dụng loss aversion để thao túng người khác không đạo đức','Nhận ra khi bản thân đang giữ thứ tệ chỉ vì không muốn thừa nhận thua'],
+        examples:['Giữ cổ phiếu thua lỗ "chờ hòa vốn"','Chính sách bảo hiểm và bảo hành','Marketing "đừng bỏ lỡ" vs. "nhận thêm"'],
+        quote:'Sợ mất là động lực mạnh hơn hy vọng thắng.',
+        related:['sunk-cost','prospect-theory','status-quo-bias']},
+
+      {id:'social-proof',title:'Social Proof (Bằng chứng xã hội)',tagline:'Nếu nhiều người làm, có lẽ đúng',origin:'Robert Cialdini',
+        desc:'Con người có xu hướng nhìn vào hành vi của người khác để xác định hành động đúng đắn, đặc biệt trong tình huống mơ hồ. Đây là heuristic thường có ích nhưng dễ bị khai thác.',
+        points:['Hữu ích trong tình huống mơ hồ với thông tin đầy đủ','Nguy hiểm khi đám đông sai (bank run, bong bóng đầu tư)','Bystander effect: ai cũng nghĩ người khác sẽ giúp','Thiết kế sản phẩm sử dụng social proof: reviews, số người dùng'],
+        examples:['Đánh giá Amazon','Đám đông nhà hàng đông khách','Viral trên mạng xã hội'],
+        quote:'Không ai bao giờ bị sa thải vì chọn IBM.',
+        related:['availability-bias','conformity','herding']},
+
+      {id:'status-quo-bias',title:'Status Quo Bias',tagline:'Xu hướng giữ nguyên hiện trạng dù có lựa chọn tốt hơn',origin:'Samuelson & Zeckhauser (1988)',
+        desc:'Con người có xu hướng mạnh mẽ ưu tiên trạng thái hiện tại so với sự thay đổi, kể cả khi thay đổi rõ ràng có lợi hơn. Kết hợp với loss aversion và sunk cost để tạo ra sức ì mạnh.',
+        points:['Default options cực kỳ mạnh — thiết kế chúng cẩn thận','Phân biệt giữa sức ì thực sự (không hành động) và quyết định giữ nguyên có ý thức','Dùng status quo bias để thiết kế hành vi tốt (opt-out thay vì opt-in cho tiết kiệm)','Đặt câu hỏi thường xuyên: "Nếu bắt đầu lại, tôi có chọn điều này không?"'],
+        examples:['Giữ nhà cung cấp cũ dù có lựa chọn tốt hơn','Không thay đổi danh mục đầu tư','Dùng phần mềm lỗi thời vì quen'],
+        quote:'Kẻ thù lớn nhất của sự tiến bộ là sức ì hiện trạng.',
+        related:['loss-aversion','sunk-cost','nudge']},
+
+      {id:'mental-accounting',title:'Mental Accounting',tagline:'Tiền không thực sự thay thế được nhau trong não bộ',origin:'Richard Thaler',
+        desc:'Con người phân chia tiền vào các "tài khoản tâm lý" khác nhau — tiền lương, thưởng, tiền thắng cờ bạc — và đối xử với chúng khác nhau dù về kinh tế chúng tương đương hoàn toàn.',
+        points:['100 triệu tiền lương vs. 100 triệu tiền thưởng: khác nhau trong đầu','Tiền thắng được dễ tiêu hơn tiền làm lụng','Phân chia ngân sách cứng nhắc dẫn đến quyết định phi lý','Dùng mental accounting tích cực: envelope system cho ngân sách'],
+        examples:['Tiêu tiền hoàn thuế phóng tay hơn tiền lương','Gambler tài khoản "tiền nhà" vs. "tiền chơi"','Tách quỹ khẩn cấp khỏi tài khoản thông thường'],
+        quote:'Đồng tiền không có ký hiệu — nhưng bộ não chúng ta thêm nhãn cho mỗi đồng.',
+        related:['loss-aversion','status-quo-bias','sunk-cost']},
+
+      {id:'ego-depletion',title:'Ego Depletion & Decision Fatigue',tagline:'Willpower là nguồn lực có hạn',origin:'Roy Baumeister',
+        desc:'Mỗi quyết định và nỗ lực tự kiểm soát tiêu hao "willpower" như một cơ bắp. Sau nhiều quyết định, chất lượng ra quyết định giảm rõ rệt — dù người ra quyết định không nhận ra.',
+        points:['Ra quyết định quan trọng khi đầu óc tươi tắn nhất (buổi sáng)','Giảm tải số quyết định hàng ngày để bảo toàn willpower cho điều quan trọng','Tự động hóa quyết định thường xuyên (ăn gì, mặc gì, lịch)','Obama mặc 2 màu vest — loại bỏ quyết định không quan trọng'],
+        examples:['Thẩm phán cho phép tù nhân sau giờ ăn trưa','Quyết định mua hàng ngẫu hứng cuối ngày','Thiết kế thực đơn ăn uống tuần'],
+        quote:'Thẩm phán mệt mỏi cho phán quyết theo mặc định. Mặc định thường là không.',
+        related:['status-quo-bias','loss-aversion','habits']},
+    ]
+  },
+  {
+    id:'business', label:'Kinh doanh & Chiến lược', color:'#2A5A2A', light:'#E8F2E8', border:'#A0D4A0',
+    desc:'Khuôn khổ chiến lược kinh doanh giúp phân tích cạnh tranh, định vị và xây dựng lợi thế bền vững.',
+    models:[
+      {id:'moat',core:true,title:'Economic Moat (Hào kinh tế)',tagline:'Lợi thế cạnh tranh bền vững',origin:'Warren Buffett',
+        desc:'Hào kinh tế là lợi thế cạnh tranh bền vững bảo vệ doanh nghiệp khỏi cạnh tranh — như hào bảo vệ lâu đài. Năm loại hào chính: chi phí chuyển đổi, hiệu ứng mạng, lợi thế chi phí, tài sản vô hình, và quy mô hiệu quả.',
+        points:['Chi phí chuyển đổi: khách hàng bị khóa chặt','Hiệu ứng mạng: giá trị tăng theo người dùng','Lợi thế chi phí: làm rẻ hơn bền vững','Tài sản vô hình: thương hiệu, bằng sáng chế, giấy phép'],
+        examples:['Visa/Mastercard: network effects + switching costs','Coca-Cola: brand intangible asset','TSMC: scale + technology moat'],
+        quote:'Tôi muốn các doanh nghiệp có hào bao quanh. — Warren Buffett',
+        related:['competitive-advantage','network-effects','barriers-to-entry']},
+
+      {id:'disruption',title:'Disruptive Innovation',tagline:'Đơn giản hóa và đi từ dưới lên',origin:'Clayton Christensen (1997)',
+        desc:'Đổi mới phá vỡ thường bắt đầu ở phân khúc thị trường thấp hoặc mới, với sản phẩm đơn giản hơn và rẻ hơn. Công ty đương nhiệm không bảo vệ phân khúc này vì lợi nhuận thấp — cho đến khi quá muộn.',
+        points:['Bắt đầu ở phân khúc thấp không được phục vụ tốt','Dần cải thiện để chinh phục thị trường chính','Công ty đương nhiệm bị incentive structure ngăn cản phản ứng','Jobs to be done: người dùng "thuê" sản phẩm để làm việc gì?'],
+        examples:['Netflix vs. Blockbuster','iPhone vs. Nokia','Notion vs. Microsoft Office'],
+        quote:'Doanh nghiệp tốt nhất đều có cơ hội bị phá vỡ. Câu hỏi là khi nào.',
+        related:['fitness-landscape','asymmetric-warfare','moat']},
+
+      {id:'optionality',title:'Optionality (Quyền chọn)',tagline:'Bảo tồn quyền thay đổi trong tương lai',origin:'Nassim Taleb',
+        desc:'Quyền chọn là giá trị của việc giữ khả năng hành động mà không bị bắt buộc. Trong thế giới bất định, giữ nhiều quyền chọn mở có giá trị cao — đặc biệt khi chi phí thấp và lợi ích tiềm năng lớn.',
+        points:['Tìm kiếm "asymmetric bets": mất ít, có thể thắng lớn','Tránh cam kết không thể đảo ngược khi chưa cần thiết','Học kỹ năng mở rộng quyền chọn (kỹ năng đa năng)','Giữ thanh khoản trong danh mục để nắm bắt cơ hội'],
+        examples:['Học code bên cạnh ngành chính','Giữ cash reserve trong đầu tư','Mạng lưới quan hệ đa dạng ngành'],
+        quote:'Hãy đặt mình vào những tình huống mà may mắn có thể tìm thấy bạn.',
+        related:['antifragile','barbell-strategy','asymmetric-warfare']},
+
+      {id:'barbell-strategy',title:'Barbell Strategy',tagline:'Cực kỳ an toàn + Cực kỳ mạo hiểm — tránh trung bình',origin:'Nassim Taleb',
+        desc:'Chiến lược tạ đòn: 80-90% vào cực kỳ an toàn, 10-20% vào cực kỳ mạo hiểm. Tránh vùng "trung bình" không đủ an toàn cũng không đủ tăng trưởng. Bất đối xứng: mất ít nhưng có thể thắng lớn.',
+        points:['Cực an toàn: trái phiếu chính phủ, cash, kỹ năng lõi ổn định','Cực mạo hiểm: startup, nghiên cứu khám phá, đầu tư speculative','Tránh "middle ground" trung bình nguy hiểm','Áp dụng cho sự nghiệp: công việc ổn định + dự án side bùng nổ'],
+        examples:['Taleb: 90% trái phiếu + 10% option phức tạp','Sự nghiệp: 9-5 vững chắc + startup weekend','Nghiên cứu: dự án ổn định + dự án táo bạo'],
+        quote:'Quy tắc vàng: đừng đặt mình vào tình huống có thể phá sản.',
+        related:['optionality','antifragile','expected-value']},
+
+      {id:'long-game',title:'Playing the Long Game',tagline:'Hy sinh hôm nay để chiến thắng dài hạn',origin:'Bezos / Buffett',
+        desc:'Hầu hết cạnh tranh diễn ra trong ngắn hạn — vì tư duy dài hạn đòi hỏi trì hoãn thỏa mãn, kiên nhẫn và chịu đựng áp lực ngắn hạn. Đây là lợi thế cạnh tranh bền vững nhất.',
+        points:['Đặt câu hỏi: "Điều gì vẫn đúng trong 10-20 năm?"','Đầu tư vào tài sản lâu dài: uy tín, mối quan hệ, kỹ năng','Chấp nhận hiệu suất ngắn hạn kém để tăng trưởng dài hạn','Tránh zero-sum, tập trung vào positive-sum dài hạn'],
+        examples:['Amazon: 20 năm không lợi nhuận, đầu tư vào hạ tầng','Buffett: giữ cổ phiếu "mãi mãi"','Xây dựng thương hiệu cá nhân qua nhiều thập kỷ'],
+        quote:'Nếu bạn không sẵn sàng nắm giữ cổ phiếu trong 10 năm, đừng nghĩ đến 10 phút. — Warren Buffett',
+        related:['compounding','moat','opportunity-cost']},
+    ]
+  },
+  {
+    id:'learning', label:'Học tập & Sáng tạo', color:'#5A4A1A', light:'#F7F0E3', border:'#D4C088',
+    desc:'Nguyên lý học tập hiệu quả và tư duy sáng tạo giúp tiếp thu kiến thức và giải quyết vấn đề tốt hơn.',
+    models:[
+      {id:'feynman-technique',core:true,title:'Feynman Technique',tagline:'Nếu bạn không thể giải thích đơn giản, bạn chưa hiểu',origin:'Richard Feynman',
+        desc:'Để kiểm tra và củng cố hiểu biết, hãy giải thích khái niệm như thể đang dạy cho đứa trẻ 12 tuổi. Chỗ nào không giải thích được bằng ngôn ngữ đơn giản là chỗ có lỗ hổng kiến thức.',
+        points:['Bước 1: Chọn khái niệm cần học','Bước 2: Giải thích như dạy trẻ em','Bước 3: Xác định lỗ hổng khi gặp khó khăn','Bước 4: Đọc lại tài liệu gốc, đơn giản hóa hơn nữa'],
+        examples:['Giải thích blockchain không dùng thuật ngữ kỹ thuật','Trình bày chiến lược kinh doanh cho người ngoài ngành','Dạy lại điều vừa học để kiểm tra hiểu biết'],
+        quote:'Nếu bạn không thể giải thích đơn giản, bạn không hiểu đủ rõ. — Richard Feynman',
+        related:['deliberate-practice','learning-curves','interleaving']},
+
+      {id:'deliberate-practice',title:'Deliberate Practice',tagline:'Luyện tập có chủ ý khác với chỉ làm nhiều',origin:'K. Anders Ericsson',
+        desc:'Chuyên gia thực sự không đến từ tích lũy giờ thực hành thông thường — mà từ luyện tập có chủ ý: tập trung vào yếu điểm, phản hồi liên tục, và vượt ra ngoài vùng thoải mái.',
+        points:['Tập trung cụ thể vào kỹ năng con cần cải thiện','Ngay lập tức nhận phản hồi chất lượng cao','Ở ngoài vùng thoải mái — khó nhưng không quá khó','Lặp lại với sự chú ý đầy đủ, không phải autopilot'],
+        examples:['Nhạc sĩ luyện đoạn khó nhiều lần, không phải bài cả bài','Diễn viên tập scene khó, không phải toàn bộ kịch bản','Programmer debug bug khó, không chỉ viết code quen thuộc'],
+        quote:'10,000 giờ luyện tập thông thường không bằng 1,000 giờ luyện tập có chủ ý.',
+        related:['feynman-technique','growth-mindset','learning-curves']},
+
+      {id:'growth-mindset',title:'Growth Mindset',tagline:'Năng lực có thể phát triển — không cố định',origin:'Carol Dweck',
+        desc:'Fixed mindset: năng lực là bẩm sinh, thất bại là bằng chứng giới hạn. Growth mindset: mọi thứ đều có thể học được, thất bại là phản hồi để cải thiện. Mindset ảnh hưởng sâu sắc đến kết quả dài hạn.',
+        points:['Nhìn nhận thử thách là cơ hội học, không phải mối đe dọa','Thay "Tôi không giỏi X" bằng "Tôi chưa giỏi X"','Khen ngợi nỗ lực và chiến lược, không khen ngợi tài năng bẩm sinh','Tìm kiếm phản hồi thay vì tránh né đánh giá'],
+        examples:['Nhạc sĩ thiên tài học nhạc từ nhỏ','Học ngôn ngữ mới ở tuổi trưởng thành','Lãnh đạo học từ thất bại'],
+        quote:'Trở thành người mà bạn muốn trở thành đòi hỏi nhiều thứ — nhưng mindset là bước đầu tiên. — Carol Dweck',
+        related:['deliberate-practice','feynman-technique','antifragile']},
+
+      {id:'latch',title:'LATCH Information Architecture',tagline:'5 cách tổ chức bất kỳ thông tin nào',origin:'Richard Saul Wurman',
+        desc:'Mọi thông tin đều có thể tổ chức theo 5 cách: Location (vị trí), Alphabet (chữ cái), Time (thời gian), Category (danh mục), Hierarchy (thứ bậc/mức độ). Chọn đúng cách tổ chức giúp truyền đạt ý tưởng rõ ràng hơn.',
+        points:['Location: khi không gian quan trọng (bản đồ, tổ chức không gian)','Alphabet: khi có nhiều mục bình đẳng (từ điển, index)','Time: khi trình tự hoặc tiến trình quan trọng (timeline, lịch sử)','Category: khi có nhóm tự nhiên (phân loại theo chủ đề)','Hierarchy: khi độ lớn hoặc mức độ quan trọng (top 10, mức ưu tiên)'],
+        examples:['Thiết kế slide thuyết trình','Viết báo cáo phân tích','Thiết kế navigation của ứng dụng'],
+        quote:'Thông tin không cần thiết là noise. Thông tin cần thiết được tổ chức tốt là kiến thức.',
+        related:['feynman-technique','map-territory','chunking']},
+
+      {id:'mental-simulation',title:'Mental Simulation (Mô phỏng tâm trí)',tagline:'Tập dượt trong đầu trước khi thực hiện',origin:'Gary Klein / Nghiên cứu nhận thức',
+        desc:'Chuyên gia sử dụng mô phỏng tâm trí — hình dung chi tiết quá trình thực hiện, không chỉ kết quả — để chuẩn bị, phát hiện vấn đề sớm và cải thiện hiệu suất trước khi bắt đầu thực sự.',
+        points:['Hình dung quá trình, không chỉ kết quả cuối','Pre-mortem: mô phỏng thất bại để phòng ngừa','Nhạc sĩ/vận động viên tập trong đầu cải thiện hiệu suất thực','Implementation intentions: "Nếu X xảy ra, tôi sẽ làm Y"'],
+        examples:['Vận động viên Olympic tập trong đầu','Phi công tập tình huống khẩn cấp trong simulator','Diễn giả tập bài thuyết trình tinh thần'],
+        quote:'Bộ não không phân biệt được giữa hình ảnh rõ nét và trải nghiệm thực.',
+        related:['feynman-technique','mental-contrasting','deliberate-practice']},
+    ]
+  },
+  {
+    id:'decision', label:'Ra quyết định', color:'#5A1A5A', light:'#F5E8F5', border:'#D4A0D4',
+    desc:'Khuôn khổ giúp ra quyết định tốt hơn trong điều kiện bất định, phức tạp và thời gian hạn chế.',
+    models:[
+      {id:'decision-matrix',core:true,title:'Decision Matrix (Ma trận quyết định)',tagline:'Đánh giá lựa chọn theo nhiều tiêu chí có trọng số',origin:'Benjamin Franklin / Kepner-Tregoe',
+        desc:'Ma trận quyết định là công cụ đưa ra quyết định phức tạp bằng cách liệt kê các lựa chọn, xác định tiêu chí quan trọng, gán trọng số và điểm — rồi nhân và cộng để có tổng điểm so sánh.',
+        points:['Liệt kê tất cả lựa chọn (rows) và tiêu chí (columns)','Gán trọng số cho mỗi tiêu chí theo tầm quan trọng','Chấm điểm từng lựa chọn cho từng tiêu chí','Tính tổng điểm có trọng số — nhưng dùng như hướng dẫn, không phán quyết tuyệt đối'],
+        examples:['Chọn công việc mới','Đánh giá nhà cung cấp','Quyết định thành phố để sống'],
+        quote:'Quyết định tốt = quá trình tốt + thông tin tốt + thực thi tốt.',
+        related:['opportunity-cost','trade-offs','probabilistic-thinking']},
+
+      {id:'premortem',title:'Pre-mortem Analysis',tagline:'Tưởng tượng đã thất bại — rồi tìm nguyên nhân',origin:'Gary Klein',
+        desc:'Trước khi bắt đầu dự án, hãy giả định nó đã thất bại hoàn toàn sau 12 tháng. Sau đó viết ra mọi lý do có thể dẫn đến thất bại đó. Kỹ thuật này phát hiện rủi ro ẩn mà tư duy thuận chiều bỏ sót.',
+        points:['Làm ngay từ đầu, không phải sau khi đã cam kết sâu','Mỗi người viết riêng trước — tránh group think','Sau đó tổng hợp và ưu tiên rủi ro lớn nhất','Xây dựng kế hoạch dự phòng cho rủi ro cao nhất'],
+        examples:['Ra mắt sản phẩm mới','Mở văn phòng mới','Triển khai hệ thống IT lớn'],
+        quote:'Điều tốt nhất tôi biết để ngăn ngừa thảm họa là tưởng tượng nó đã xảy ra.',
+        related:['inversion','decision-matrix','probabilistic-thinking']},
+
+      {id:'regret-minimization',title:'Regret Minimization Framework',tagline:'Bạn 80 tuổi sẽ hối hận điều gì?',origin:'Jeff Bezos',
+        desc:'Jeff Bezos mô tả khuôn khổ ông dùng để quyết định nghỉ việc ổn định để lập Amazon: tưởng tượng bản thân ở tuổi 80 nhìn lại. Mục tiêu là tối thiểu hóa hối hận, không phải rủi ro.',
+        points:['Thay đổi khung thời gian: ngắn hạn → dài hạn cuộc đời','Hầu hết hối hận đến từ không hành động, không phải hành động sai','Phân biệt rủi ro thực sự và nỗi sợ tâm lý','Hỏi: "Trong 10 năm, tôi sẽ hối hận hơn vì đã làm hay không làm?"'],
+        examples:['Nghỉ việc để khởi nghiệp','Chuyển thành phố theo cơ hội mới','Thử nghiệm dự án sáng tạo'],
+        quote:'Tôi muốn tối thiểu hóa hối hận của mình. — Jeff Bezos',
+        related:['opportunity-cost','long-game','optionality']},
+
+      {id:'five-whys',title:'Five Whys',tagline:'Hỏi Tại sao? 5 lần để tìm nguyên nhân gốc rễ',origin:'Sakichi Toyoda / Toyota',
+        desc:'Kỹ thuật đơn giản nhưng mạnh mẽ để tìm nguyên nhân gốc rễ của vấn đề: hỏi "Tại sao?" ít nhất 5 lần, mỗi lần về câu trả lời trước. Thường tiết lộ nguyên nhân thực sự khác hẳn triệu chứng bề mặt.',
+        points:['Bắt đầu từ vấn đề quan sát được','Mỗi câu trả lời trở thành câu hỏi tiếp theo','Con số 5 là hướng dẫn — đôi khi cần ít hơn hoặc nhiều hơn','Nguyên nhân gốc rễ thường là quy trình hoặc hệ thống, không phải người'],
+        examples:['Sản phẩm lỗi trong sản xuất','Khách hàng rời bỏ dịch vụ','Trễ deadline của dự án'],
+        quote:'Nếu bạn không biết nguyên nhân gốc rễ, mọi giải pháp chỉ là triệu chứng.',
+        related:['first-principles','systems-thinking','premortem']},
+
+      {id:'two-by-two',title:'2×2 Matrix Thinking',tagline:'Phân chia vấn đề thành bốn ô rõ ràng',origin:'BCG / Eisenhower',
+        desc:'Ma trận 2×2 là công cụ tư duy đa năng nhất: tổ chức thông tin phức tạp bằng cách chọn hai biến quan trọng nhất làm hai trục, tạo ra 4 ô với ý nghĩa rõ ràng.',
+        points:['Eisenhower Matrix: Quan trọng × Khẩn cấp → ưu tiên việc làm','BCG Matrix: Thị phần × Tăng trưởng → chiến lược sản phẩm','Ansoff Matrix: Sản phẩm × Thị trường → chiến lược tăng trưởng','Chìa khóa: chọn đúng hai biến có ý nghĩa nhất'],
+        examples:['Ưu tiên danh sách việc cần làm','Phân tích danh mục sản phẩm','Phân khúc khách hàng'],
+        quote:'Đơn giản hóa đúng chỗ là nghệ thuật.',
+        related:['decision-matrix','trade-offs','opportunity-cost']},
+    ]
+  },
+];
+
+// INIT
+function init(){
+  const totalModels = DOMAINS.reduce((s,d)=>s+d.models.length,0);
+  document.getElementById('totalCount').textContent = totalModels;
+  buildSidebar();
+  buildFilterChips();
+  renderAll();
+  bindEvents();
+}
+
+function buildSidebar(){
+  const sb = document.getElementById('sidebar');
+  let html = `<div class="sidebar-section"><div class="sidebar-heading">Lĩnh vực</div>
+    <div class="sidebar-item active" data-domain="all" onclick="filterByDomain('all',this)">
+      <div class="sidebar-dot" style="background:#999"></div>Tất cả
+      <span class="sidebar-count">${DOMAINS.reduce((s,d)=>s+d.models.length,0)}</span>
+    </div>`;
+  DOMAINS.forEach(d=>{
+    html+=`<div class="sidebar-item" data-domain="${d.id}" onclick="filterByDomain('${d.id}',this)">
+      <div class="sidebar-dot" style="background:${d.color}"></div>${d.label}
+      <span class="sidebar-count">${d.models.length}</span>
+    </div>`;
+  });
+  html+='</div>';
+  sb.innerHTML=html;
+}
+
+function buildFilterChips(){
+  // already has All and Core in HTML
+}
+
+let activeFilter='all', activeDomain='all', searchVal='';
+
+function filterByDomain(id, el){
+  activeDomain=id;
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  renderAll();
+}
+
+function renderAll(){
+  const main=document.getElementById('main');
+  const q=searchVal.toLowerCase();
+  const showCore=activeFilter==='core';
+  let totalVisible=0;
+  let html='';
+
+  DOMAINS.forEach(d=>{
+    if(activeDomain!=='all' && activeDomain!==d.id) return;
+    const models=d.models.filter(m=>{
+      if(showCore && !m.core) return false;
+      if(q && !(m.title.toLowerCase().includes(q)||m.tagline.toLowerCase().includes(q)||(m.desc&&m.desc.toLowerCase().includes(q)))) return false;
+      return true;
+    });
+    if(!models.length) return;
+    totalVisible+=models.length;
+    html+=`<div class="domain-section" id="domain-${d.id}">
+      <div class="domain-header" style="border-color:${d.color}">
+        <span class="domain-title" style="color:${d.color}">${d.label}</span>
+        <span class="domain-count">${models.length} models</span>
+      </div>
+      <div class="domain-desc">${d.desc}</div>
+      <div class="card-grid">`;
+    models.forEach(m=>{
+      const col=d.color;
+      html+=`<div class="model-card${m.core?' core':''}" onclick="openModal('${m.id}')" style="${m.core?`border-left-color:${col};`:''}">
+        <div class="card-tags">
+          ${m.core?`<span class="card-core-badge">★ Core</span>`:''}
+          <span class="card-tag" style="background:${d.light};color:${col};">${d.label}</span>
+        </div>
+        <div class="card-title">${m.title}</div>
+        <div class="card-subtitle">${m.tagline}</div>
+        <div class="card-footer">
+          <span class="card-origin">${m.origin||''}</span>
+          <span class="card-arrow">→</span>
+        </div>
+      </div>`;
+    });
+    html+='</div></div>';
+  });
+
+  if(!totalVisible){
+    html=`<div class="empty"><div class="empty-icon">🔍</div><h3>Không tìm thấy kết quả</h3><p>Thử từ khóa khác hoặc bỏ bộ lọc.</p></div>`;
+  }
+  main.innerHTML=html;
+  document.getElementById('resultCount').textContent=`${totalVisible} models`;
+}
+
+function openModal(id){
+  let model=null, domain=null;
+  DOMAINS.forEach(d=>d.models.forEach(m=>{if(m.id===id){model=m;domain=d;}}));
+  if(!model) return;
+
+  const c=domain.color, l=domain.light, b=domain.border;
+
+  document.getElementById('modalTop').innerHTML=`
+    <div class="modal-domain-badge" style="background:${l};color:${c};border:1px solid ${b};">${domain.label}</div>
+    <div class="modal-title">${model.title}</div>
+    <div class="modal-tagline">${model.tagline}</div>
+    ${model.origin?`<div style="margin-top:8px;font-size:12px;font-family:'DM Mono',monospace;color:var(--ink4);">${model.origin}</div>`:''}
+  `;
+
+  let body=`<div class="modal-section">
+    <div class="ms-label">Mô tả</div>
+    <div class="ms-text">${model.desc}</div>
+  </div>`;
+
+  if(model.points?.length){
+    body+=`<div class="modal-section">
+      <div class="ms-label">Nguyên tắc cốt lõi</div>
+      <ul class="ms-list">${model.points.map(p=>`<li>${p}</li>`).join('')}</ul>
+    </div>`;
+  }
+  if(model.examples?.length){
+    body+=`<div class="modal-section">
+      <div class="ms-label">Ví dụ ứng dụng</div>
+      <div class="ms-examples">${model.examples.map(e=>`<span class="ms-example-tag">${e}</span>`).join('')}</div>
+    </div>`;
+  }
+  if(model.quote){
+    body+=`<div class="modal-section">
+      <div class="ms-label">Trích dẫn</div>
+      <div class="ms-quote">${model.quote}</div>
+    </div>`;
+  }
+  if(model.related?.length){
+    body+=`<div class="modal-section">
+      <div class="ms-label">Mental models liên quan</div>
+      <div class="modal-related">${model.related.map(r=>`<span class="related-chip" onclick="openModal('${r}')">${getModelTitle(r)}</span>`).join('')}</div>
+    </div>`;
+  }
+
+  document.getElementById('modalBody').innerHTML=body;
+  document.getElementById('backdrop').classList.add('open');
+  document.getElementById('modal').scrollTop=0;
+}
+
+function getModelTitle(id){
+  for(const d of DOMAINS) for(const m of d.models) if(m.id===id) return m.title;
+  return id;
+}
+
+function closeModal(){document.getElementById('backdrop').classList.remove('open');}
+function handleBackdropClick(e){if(e.target===document.getElementById('backdrop'))closeModal();}
+
+function bindEvents(){
+  document.getElementById('searchInput').addEventListener('input',e=>{
+    searchVal=e.target.value;renderAll();
+  });
+  document.querySelectorAll('.chip').forEach(c=>{
+    c.addEventListener('click',function(){
+      document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      this.classList.add('active');
+      activeFilter=this.dataset.filter;
+      renderAll();
+    });
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+}
+
+init();
+</script>
+</body>
+</html>
